@@ -1,0 +1,64 @@
+// Define sensor and LED pins
+#define IR1 8
+#define IR2 12
+#define IR3 13
+#define LDR A0  // Use analog pin for LDR
+#define LED1 3  // Red LED (corresponds to IR1)
+#define LED2 5  // Yellow LED (corresponds to IR2)
+#define LED3 6  // Green LED (corresponds to IR3)
+
+void setup() {
+  pinMode(IR1, INPUT);
+  pinMode(IR2, INPUT);
+  pinMode(IR3, INPUT);
+  pinMode(LED1, OUTPUT);
+  pinMode(LED2, OUTPUT);
+  pinMode(LED3, OUTPUT);
+  Serial.begin(9600); // Debugging output
+}
+
+void loop() {
+  int val1 = digitalRead(IR1);  // Read IR1 sensor
+  int val2 = digitalRead(IR2);  // Read IR2 sensor
+  int val3 = digitalRead(IR3);  // Read IR3 sensor
+  int ldrValue = analogRead(LDR); // Read LDR sensor
+
+  Serial.print("IR1: ");
+  Serial.print(val1);
+  Serial.print(" | IR2: ");
+  Serial.print(val2);
+  Serial.print(" | IR3: ");
+  Serial.print(val3);
+  Serial.print(" | LDR: ");
+  Serial.println(ldrValue);
+
+  // Adjust LED brightness based on ambient light (LDR)
+  int brightness = map(ldrValue, 100, 900, 255, 50); // Darker = Brighter LEDs
+  brightness = constrain(brightness, 50, 255);
+
+  // Check if the first IR sensor detects an object (LOW means object detected)
+  if (val1 == 0) { // Object detected by IR1
+    analogWrite(LED1, brightness); // Turn ON LED1
+    analogWrite(LED2, 0); // Turn OFF LED2
+    analogWrite(LED3, 0); // Turn OFF LED3
+  }
+  // Check if the second IR sensor detects an object (LOW means object detected)
+  else if (val2 == 0) { // Object detected by IR2
+    analogWrite(LED1, 0); // Turn OFF LED1
+    analogWrite(LED2, brightness); // Turn ON LED2
+    analogWrite(LED3, 0); // Turn OFF LED3
+  }
+  // Check if the third IR sensor detects an object (LOW means object detected)
+  else if (val3 == 0) { // Object detected by IR3
+    analogWrite(LED1, 0); // Turn OFF LED1
+    analogWrite(LED2, 0); // Turn OFF LED2
+    analogWrite(LED3, brightness); // Turn ON LED3
+  }
+  else { // No object detected by any IR sensor
+    analogWrite(LED1, 0); // Turn OFF LED1
+    analogWrite(LED2, 0); // Turn OFF LED2
+    analogWrite(LED3, 0); // Turn OFF LED3
+  }
+
+  delay(100); // Short delay for stability
+}
